@@ -1,0 +1,10 @@
+{
+  "id": "./", "name": "Rillenfieber", "short_name": "Rillenfieber", "lang": "de",
+  "description": "Song hören, Jahr einordnen, Platten sammeln", "start_url": "./", "scope": "./",
+  "display": "standalone", "orientation": "portrait", "background_color": "#f6d3da", "theme_color": "#f6d3da", "categories": ["games", "music"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
