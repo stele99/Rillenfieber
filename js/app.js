@@ -60,25 +60,26 @@ function vHome() {
   <button class="btn line" data-a="rules" style="margin-top:10px">Hilfe: So geht’s</button><footer><button class="link" data-a="probe">Ton testen</button>${install ? '<button class="link" data-a="install">Installieren</button>' : ''}${best ? `<span class="small" style="align-self:center">Solo-Rekord: ${best} Punkte</span>` : ''}</footer></section>`;
 }
 function vLobby() {
-  const url = location.origin + location.pathname + '?raum=' + st.code, h = st.isHost;
+  const url = location.origin + location.pathname + '?raum=' + st.code, h = st.isHost, one = st.opts.mode === 'one';
   if (qr[0] !== url) { const q = qrcode(0, 'M'); q.addData(url); q.make(); qr = [url, q.createSvgTag({ cellSize: 4, margin: 1, scalable: true })]; }
   const n = st.players.length;
   return `<div class="top"><button class="link" data-a="leave">Verlassen</button><button class="link" data-a="rules">Hilfe</button></div>
-  <div class="room"><div class="qr">${qr[1]}</div><div><div class="big">${st.code}</div><p class="small">Mit dem Handy scannen oder den Code eingeben.</p><button class="link" data-a="share">Link teilen</button></div></div>
+  <label class="f">Wie spielt ihr?</label>${seg('mode', [['phones', 'Jeder am Handy'], ['one', 'Alle an einem Gerät']], !h)}
+  ${one ? '<p class="small">Ein Tablet oder Handy für alle: Du tippst, die anderen sagen dir die Lücke und ihre Vetos an.</p>' : `<div class="room"><div class="qr">${qr[1]}</div><div><div class="big">${st.code}</div><p class="small">Mit dem Handy scannen oder den Code eingeben.</p><button class="link" data-a="share">Link teilen</button></div></div>`}
   <ul class="people">${st.players.map(p => `<li>${dot(p)}<span>${esc(p.name)}</span>${(p.mine || h) && n > 1 ? `<button class="x" data-a="drop" data-v="${p.id}" aria-label="${esc(p.name)} entfernen">×</button>` : ''}</li>`).join('')}</ul>
-  ${n < 10 ? `<div class="row"><input type="text" id="add" maxlength="16" placeholder="Name" aria-label="Weitere Person an diesem Handy"><button class="btn line" data-a="add" style="flex:0 1 150px">Dazu</button></div><p class="small">Hier trägst du Leute ein, die an deinem Handy mitspielen.</p>` : ''}
+  ${n < 10 ? `<div class="row"><input type="text" id="add" maxlength="16" placeholder="Name" aria-label="Weitere Person an diesem Handy"><button class="btn line" data-a="add" style="flex:0 1 150px">Dazu</button></div><p class="small">${one ? 'Trag alle ein, die mitspielen. Leitest du nur, nimm deinen Namen mit × heraus.' : 'Hier trägst du Leute ein, die an deinem Handy mitspielen.'}</p>` : ''}
   <label class="f">Musik</label>${seg('cat', [['all', 'Gemischt'], ['int', 'Interna&shy;tional'], ['de', 'Deutsch']], !h)}
   <label class="f">Jahre</label>${seg('from', [[1950, 'Alle'], [1980, 'Ab 1980'], [2000, 'Ab 2000']], !h)}
   <label class="f">Punkteziel</label>${seg('goal', [[10, '10'], [15, '15'], [25, '25']], !h)}
-  <label class="f">Ton kommt aus</label>${seg('audio', [['host', 'Handy des Gastgebers'], ['all', 'allen Handys']], !h)}
+  ${one ? '' : `<label class="f">Ton kommt aus</label>${seg('audio', [['host', 'Handy des Gastgebers'], ['all', 'allen Handys']], !h)}`}
   <p class="small">${st.songs} Songs in der Auswahl.${n === 1 ? ' Allein spielst du mit drei Leben, ohne Punkteziel.' : ''}</p>
   <div class="bar">${h ? `<button class="btn" data-a="start">${n === 1 ? 'Allein spielen' : `Mit ${n} Leuten starten`}</button>` : '<p style="margin:6px 0">Gleich geht’s los, der Gastgeber startet das Spiel.</p>'}</div>`;
 }
 const tri = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5v17L21 12z"/></svg>', armSvg = '<svg viewBox="0 0 10 64" preserveAspectRatio="none"><path d="M5 5v46" stroke="#f6d3da" stroke-width="2.6"/><circle cx="5" cy="5" r="5" fill="#f2b632"/><rect x="1.5" y="49" width="7" height="12" rx="1.5" fill="#f2b632"/></svg>';
 function vGame() {
-  const s = st, a = s.players.find(p => p.id === s.turn), mine = a.mine, local = s.players.filter(p => p.mine).length, so = s.song, o = s.phase === 'reveal', r = s.result, solo = s.solo;
-  if (mine && local > 1 && s.phase === 'listen' && shownTurn !== so.n) return `<div class="center"><div class="disc" style="--label:${PC[a.color]}"></div><h2>${esc(a.name)} ist dran</h2><p>${a.points} Punkte. Gib das Handy weiter.</p><div style="height:14px"></div><button class="btn" data-a="mine">Los geht’s</button></div>`;
-  const head = `<div class="top"><button class="link" data-a="leave">Verlassen</button><span class="small">${solo ? `Song ${s.round}, noch ${a.lives} ${a.lives === 1 ? 'Leben' : 'Leben'}` : `Raum ${s.code}, Runde ${s.round}, Ziel ${s.opts.goal}`}</span></div>
+  const s = st, a = s.players.find(p => p.id === s.turn), mine = a.mine, local = s.players.filter(p => p.mine).length, so = s.song, o = s.phase === 'reveal', r = s.result, solo = s.solo, one = s.opts.mode === 'one' && !solo;
+  if (mine && local > 1 && !one && s.phase === 'listen' && shownTurn !== so.n) return `<div class="center"><div class="disc" style="--label:${PC[a.color]}"></div><h2>${esc(a.name)} ist dran</h2><p>${a.points} Punkte. Gib das Handy weiter.</p><div style="height:14px"></div><button class="btn" data-a="mine">Los geht’s</button></div>`;
+  const head = `<div class="top"><button class="link" data-a="leave">Verlassen</button><span class="small">${solo ? `Song ${s.round}, noch ${a.lives} ${a.lives === 1 ? 'Leben' : 'Leben'}` : `${one ? '' : `Raum ${s.code}, `}Runde ${s.round}, Ziel ${s.opts.goal}`}</span></div>
   <div class="score">${s.players.map(p => `<span class="pl ${p === a ? 'now' : ''} ${p.on ? '' : 'off'}">${dot(p)}${esc(p.name)} <b>${p.points}</b></span>`).join('')}</div>`;
   const canPlay = mine && s.phase === 'listen' && so.ready && so.url;
   let side;
@@ -94,7 +95,10 @@ function vGame() {
   let bar = ''; const boss = s.isHost && !a.on;
   if (blocked && s.phase === 'listen') bar = '<button class="btn dark" data-a="unblock">Ton auf diesem Handy einschalten</button>';
   else if (s.phase === 'listen') bar = mine ? (s.pick === null ? `<p style="margin:6px 0">${!so.ready ? 'Einen Moment …' : s.stage || so.read ? 'Tippe auf die Lücke, in die der Song gehört.' : 'Leg die Platte auf: Tippe auf den Plattenspieler.'}</p>` : `<button class="btn" data-a="place" ${s.stage || so.read ? '' : 'disabled'}>${s.stage || so.read ? 'Hier einsortieren' : 'Erst anhören'}</button>`) : boss ? `<p>${esc(a.name)} ist nicht verbunden.</p><button class="btn" data-a="skip">Überspringen</button>` : `<p style="margin:6px 0">${esc(a.name)} ist dran. Schon eine Idee?</p>`;
-  else if (s.phase === 'check') {
+  else if (s.phase === 'check' && one) {
+    const can = s.players.filter(p => p !== a && p.vetos > 0);
+    bar = `<p>Wer legt ein Veto ein?</p><div class="vetos">${can.map(p => `<button data-a="doubt" data-v="${p.id}" data-no="1" aria-pressed="${s.doubts.includes(p.id)}">${dot(p)}${esc(p.name)} <small>noch ${p.vetos}</small></button>`).join('')}</div><button class="btn" data-a="open">${s.doubts.length ? 'Auflösen' : 'Kein Veto, auflösen'}</button>`;
+  } else if (s.phase === 'check') {
     const todo = s.players.filter(p => p.mine && !mine && p.vetos > 0 && !s.doubts.includes(p.id))[0];
     bar = todo ? `<p>${local > 1 ? esc(todo.name) + ': ' : ''}Stimmt die Stelle? Noch ${todo.vetos} ${todo.vetos === 1 ? 'Veto' : 'Vetos'}.</p><div class="row"><button class="btn dark" data-a="doubt" data-v="${todo.id}" data-no="1">Veto</button><button class="btn line" style="margin:0" data-a="doubt" data-v="${todo.id}">Passt</button></div>` : mine || boss ? `<p>Die anderen überlegen, ob sie zweifeln.</p><button class="btn" data-a="open">Jetzt auflösen</button>` : '<p style="margin:6px 0">Gleich wird aufgelöst.</p>';
   } else if (o) {
@@ -103,7 +107,7 @@ function vGame() {
   }
   const q = o && encodeURIComponent(so.artist + ' ' + so.title);
   const links = o ? `<div class="links" style="margin:-6px 0 14px"><a href="https://open.spotify.com/search/${q}" target="_blank" rel="noopener">In Spotify öffnen</a><a href="${esc(/^https:\/\/www\.deezer\.com\//.test(so.deezer || '') ? so.deezer : 'https://www.deezer.com/search/' + q)}" target="_blank" rel="noopener">In Deezer öffnen</a></div>` : '';
-  return `${head}${deck}${links}<h2>${mine && local === 1 ? 'Deine Kiste' : 'Kiste von ' + esc(a.name)}</h2><ul class="crate">${list}</ul><div class="bar">${bar}</div>`;
+  return `${head}<div class="play"><div class="left">${one && s.phase === 'listen' ? `<h2>${esc(a.name)} ist dran</h2>` : ''}${deck}${links}</div><div><h2>${mine && local === 1 && !one ? 'Deine Kiste' : 'Kiste von ' + esc(a.name)}</h2><ul class="crate">${list}</ul></div></div><div class="bar">${bar}</div>`;
 }
 function vEnd() {
   const win = st.players.filter(p => st.winners.includes(p.id)), sorted = [...st.players].sort((a, b) => b.points - a.points);
@@ -123,7 +127,7 @@ function draw() {
   if (neu === html) return; app.innerHTML = html = neu;
   if (key === lastKey) { for (const [i, v] of vals) { const e = i && document.getElementById(i); if (e) e.value = v; } if (keep) { const e = document.getElementById(keep[0]); if (e) { e.focus({ preventScroll: true }); try { e.setSelectionRange(keep[2], keep[2]); } catch {} } } if ($('.score')) $('.score').scrollLeft = sc; }
   else { scrollTo(0, 0); if (lastKey === 'home' && key === 'lobby') $('#toast').classList.remove('on'); }
-  lastKey = key;
+  lastKey = key; app.classList.toggle('wide', key[0] === 'g');
 }
 
 // ---------- Eingaben ----------
