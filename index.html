@@ -16,17 +16,51 @@
 <body>
 <main id="app"></main>
 <div id="toast" role="status" aria-live="polite"></div>
-<dialog id="rules">
-  <h2>So geht’s</h2>
-  <p>Jeder sammelt Platten in einer Kiste, nach Erscheinungsjahr sortiert. Zu Beginn liegt eine Platte drin.</p>
+<dialog id="rules" aria-labelledby="hilfe-t">
+  <div class="helptext">
+  <h2 id="hilfe-t">So geht’s</h2>
+  <p>Ihr hört einen Song und schätzt, wann er erschienen ist. Jeder sammelt richtig einsortierte Platten in seiner Kiste, von alt nach neu.</p>
+  <div class="demo" role="img" aria-label="Beispiel: Ein Song von 1983 gehört zwischen die Platten von 1975 und 1991.">
+    <div class="sleeve" style="--c:#f2b632;--ct:#35123a"><div class="yr">1975</div><span>Platte in deiner Kiste</span></div>
+    <div class="slot on">Song von 1983 gehört hierhin</div>
+    <div class="sleeve" style="--c:#2f56c6"><div class="yr">1991</div><span>Platte in deiner Kiste</span></div>
+  </div>
+
+  <h3>Wenn du dran bist</h3>
   <ol>
-    <li>Wer dran ist, hört einen Song an und tippt auf die Lücke, in die er gehört.</li>
-    <li>Fünf Sekunden reichen dir? 3 Punkte. Nach 15 Sekunden sind es 2, nach 30 Sekunden noch 1.</li>
-    <li>Die anderen dürfen zweifeln. Lag der Tipp daneben, bekommt jeder Zweifler 1 Punkt. War er richtig, kostet es eines von drei Vetos.</li>
-    <li>Titel und Interpret laut gesagt, bevor aufgelöst wurde? 1 Punkt extra.</li>
+    <li>Tippe auf den Plattenspieler und hör dir 5 Sekunden an. Reicht das nicht, nimm 15 oder 30 Sekunden.</li>
+    <li>Tippe auf die Lücke, in die der Song gehört, dann auf „Hier einsortieren“.</li>
+    <li>Kennst du Titel und Interpret? Sag beides laut, bevor aufgelöst wird.</li>
   </ol>
-  <p>Liegt ein Song richtig, kommt er in die Kiste. Die Lücken werden enger. Ist das Punkteziel erreicht, wird die Runde noch fertig gespielt.</p>
-  <p>Allein spielst du mit drei Leben um den Rekord.</p>
+
+  <h3>Punkte</h3>
+  <table>
+    <tr><td>Richtig nach 5 Sekunden</td><td>3</td></tr>
+    <tr><td>Richtig nach 15 Sekunden</td><td>2</td></tr>
+    <tr><td>Richtig nach 30 Sekunden</td><td>1</td></tr>
+    <tr><td>Titel und Interpret gewusst</td><td>+1</td></tr>
+    <tr><td>Veto, und der Tipp war falsch</td><td>+1</td></tr>
+  </table>
+  <p>Liegt der Tipp daneben, gibt es keine Punkte und die Platte ist weg. Hat jemand das Punkteziel erreicht, spielt ihr die Runde noch zu Ende.</p>
+
+  <h3>Veto</h3>
+  <p>Spielt ihr mit mehreren Handys, können die anderen vor dem Auflösen ein Veto einlegen. Jeder hat drei. War der Tipp doch richtig, ist das Veto verbraucht.</p>
+
+  <h3>Mitspielen</h3>
+  <ul>
+    <li><b>Mit mehreren Handys:</b> Einer tippt auf „Neues Spiel“. Die anderen scannen den QR-Code oder geben den Raumcode ein. Alle brauchen Internet.</li>
+    <li><b>Mit einem Handy:</b> Trag nach „Neues Spiel“ alle Namen ein und gebt das Handy herum.</li>
+    <li><b>Allein:</b> Du hast drei Leben und spielst um deinen Rekord.</li>
+  </ul>
+
+  <h3>Wenn etwas hakt</h3>
+  <ul>
+    <li><b>Kein Ton:</b> Mach lauter und schalte am iPhone den Stummmodus aus. Prüfe dann „Ton testen“ auf der Startseite. Normalerweise spielt nur das Handy des Gastgebers.</li>
+    <li><b>Verbindung bricht ab:</b> Das Spiel läuft auf dem Handy des Gastgebers. Dort muss die Seite offen bleiben und der Bildschirm an.</li>
+    <li><b>Beitreten klappt nicht:</b> Geht alle ins selbe WLAN oder nutzt den Hotspot eines Handys.</li>
+    <li><b>Titel statt Musik:</b> Für den Song gab es keine Hörprobe. Schätzt nur das Jahr, das gibt 1 Punkt.</li>
+  </ul>
+  </div>
   <form method="dialog"><button class="btn">Verstanden</button></form>
 </dialog>
 <script src="vendor/qrcode.js"></script>

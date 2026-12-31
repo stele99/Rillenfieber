@@ -57,13 +57,13 @@ function vHome() {
   ${alive ? `<button class="btn dark" data-a="resume">Raum ${esc(saved.s.code)} fortsetzen</button>` : back ? `<button class="btn dark" data-a="rejoin" data-v="${esc(guest.code)}">Zurück in Raum ${esc(guest.code)}</button>` : ''}
   <button class="btn" data-a="create">Neues Spiel</button>
   <div class="row" style="margin-top:10px"><input type="text" class="code" id="cd" maxlength="4" placeholder="Code" aria-label="Raumcode" autocapitalize="characters" autocomplete="off"><button class="btn line" data-a="code">Beitreten</button></div>`}
-  <footer><button class="link" data-a="rules">Spielregeln</button><button class="link" data-a="probe">Ton testen</button>${install ? '<button class="link" data-a="install">Installieren</button>' : ''}${best ? `<span class="small" style="align-self:center">Solo-Rekord: ${best} Punkte</span>` : ''}</footer></section>`;
+  <button class="btn line" data-a="rules" style="margin-top:10px">Hilfe: So geht’s</button><footer><button class="link" data-a="probe">Ton testen</button>${install ? '<button class="link" data-a="install">Installieren</button>' : ''}${best ? `<span class="small" style="align-self:center">Solo-Rekord: ${best} Punkte</span>` : ''}</footer></section>`;
 }
 function vLobby() {
   const url = location.origin + location.pathname + '?raum=' + st.code, h = st.isHost;
   if (qr[0] !== url) { const q = qrcode(0, 'M'); q.addData(url); q.make(); qr = [url, q.createSvgTag({ cellSize: 4, margin: 1, scalable: true })]; }
   const n = st.players.length;
-  return `<div class="top"><button class="link" data-a="leave">Verlassen</button><button class="link" data-a="rules">Spielregeln</button></div>
+  return `<div class="top"><button class="link" data-a="leave">Verlassen</button><button class="link" data-a="rules">Hilfe</button></div>
   <div class="room"><div class="qr">${qr[1]}</div><div><div class="big">${st.code}</div><p class="small">Mit dem Handy scannen oder den Code eingeben.</p><button class="link" data-a="share">Link teilen</button></div></div>
   <ul class="people">${st.players.map(p => `<li>${dot(p)}<span>${esc(p.name)}</span>${(p.mine || h) && n > 1 ? `<button class="x" data-a="drop" data-v="${p.id}" aria-label="${esc(p.name)} entfernen">×</button>` : ''}</li>`).join('')}</ul>
   ${n < 10 ? `<div class="row"><input type="text" id="add" maxlength="16" placeholder="Name" aria-label="Weitere Person an diesem Handy"><button class="btn line" data-a="add" style="flex:0 1 150px">Dazu</button></div><p class="small">Hier trägst du Leute ein, die an deinem Handy mitspielen.</p>` : ''}
@@ -136,7 +136,7 @@ const act = {
   code() { const c = $('#cd').value.toUpperCase().replace(/[^A-Z]/g, ''); if (c.length !== 4) return toast('Der Raumcode hat vier Buchstaben.'); goJoin(c); },
   nojoin() { joining = ''; history.replaceState(null, '', location.pathname); draw(); },
   leave() { if (st && !['lobby', 'end'].includes(st.phase) && !leaveArmed) { leaveArmed = true; setTimeout(() => leaveArmed = false, 3500); return toast(st.isHost && st.players.some(p => !p.mine) ? 'Dann endet das Spiel für alle. Zum Verlassen noch einmal tippen.' : 'Zum Verlassen noch einmal tippen.', 3500); } leaveArmed = false; if (net.local) store.set('room', null); net.close(); if (st?.isHost) store.set('room', null); reset(); },
-  rules() { $('#rules').showModal(); },
+  rules() { $('#rules').showModal(); $('.helptext').scrollTop = 0; },
   async probe(d, b) { b.textContent = 'Teste …'; b.disabled = true; const r = await sound.probe(), hit = r.Deezer || r.Apple; const ok = Object.entries(r).map(([k, v]) => `${k}: ${v ? 'geht' : 'geht nicht'}`).join(', '); toast(hit ? ok + '. Du hörst jetzt kurz Musik.' : ok + '. Ohne Ton spielt ihr mit Titel und Interpret.', 7000); if (hit && !st) { const p = await sound.play(hit.url, 5); if (p === 'blocked') toast('Tippe noch einmal auf „Ton testen“.'); if (p === 'broken') toast('Die Vorschau wurde gefunden, lässt sich aber nicht abspielen.'); } if (b.isConnected) { html = ''; b.textContent = 'Ton testen'; b.disabled = false; } },
   async install() { const p = install; install = null; await p.prompt(); draw(); },
   async share() { const url = location.origin + location.pathname + '?raum=' + st.code; try { if (navigator.share) await navigator.share({ title: 'Rillenfieber', text: `Spiel mit! Raumcode ${st.code}`, url }); else { await navigator.clipboard.writeText(url); toast('Link kopiert.'); } } catch (e) { if (e.name !== 'AbortError') toast(url, 9000); } },
